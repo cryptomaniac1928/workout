@@ -128,6 +128,10 @@
   }
   .exHist { margin-top: 8px; border-top: 1px solid #22252B; }
   .exNote { color: #6B7280; font-size: 12px; margin-top: 6px; line-height: 1.4; }
+  .exRest { color: #B7BBC2; font-size: 12px; margin-top: 4px; }
+  .ssHead { font-size: 13px; font-weight: 700; margin: 14px 0 6px; line-height: 1.4; }
+  .ssHead span { display: block; color: #8A8F99; font-weight: 400; font-size: 12px; }
+  .exCard.ssCard { border-left: 3px solid; }
   .optRow { display: flex; gap: 6px; flex-wrap: wrap; }
   .optBtn {
     background: #22252B; border: 1.5px solid #2E323B; color: #B7BBC2;
@@ -146,31 +150,31 @@
 // id — постоянный ключ истории. Меняешь название — история остаётся.
 // type: base — запас 1 повтор; iso — последний подход можно в отказ; safe — без отказа.
 const CATALOG = {
-  smith_squat:  { name: "Присед в Смите", sets: 2, repMin: 8, repMax: 12, type: "base", note: "Стопы на 10–15 см впереди грифа, до параллели и ниже. Вдох перед повтором, выдох наверху" },
-  incline_db:   { name: "Жим гантелей на наклонной 30°", sets: 3, repMin: 10, repMax: 12, top: { min: 6, max: 9 }, type: "base", note: "Перезапуск: сначала 25 кг × 12 во всех трёх подходах. Потом схема: первый подход тяжёлый, два следующих — гантели на шаг легче. Запас 1–2 повтора, до отказа не доводить" },
-  row_wide:     { name: "Тяга горизонтального блока широким хватом", sets: 3, repMin: 10, repMax: 12, type: "base", note: "Хват шире плеч, локти в стороны под 45–60°, тянешь к низу груди. Пауза 1 сек в сведении лопаток, плечи к ушам не задирать" },
+  smith_squat:  { name: "Присед в Смите", sets: 2, repMin: 8, repMax: 12, type: "base", note: "Стопы на 10–15 см впереди грифа, до параллели и ниже. Вдох перед повтором, выдох наверху", rest: "2 мин" },
+  incline_db:   { name: "Жим гантелей на наклонной 30°", sets: 3, repMin: 10, repMax: 12, top: { min: 6, max: 9 }, type: "base", note: "Перезапуск: сначала 25 кг × 12 во всех трёх подходах. Потом схема: первый подход тяжёлый, два следующих — гантели на шаг легче. Запас 1–2 повтора, до отказа не доводить", rest: "2 мин, перед тяжёлым подходом можно 2,5" },
+  row_wide:     { name: "Тяга горизонтального блока широким хватом", sets: 3, repMin: 10, repMax: 12, type: "base", note: "Хват шире плеч, локти в стороны под 45–60°, тянешь к низу груди. Пауза 1 сек в сведении лопаток, плечи к ушам не задирать", rest: "1,5 мин" },
   tri_french:   { name: "Французский жим гантелей на наклонной", sets: 2, repMin: 10, repMax: 15, type: "iso", note: "Скамья 30–45°. Локти смотрят в потолок и не разъезжаются, гантели опускаешь за голову до растяжения трицепса" },
-  rev_fly:      { name: "Обратная бабочка", sets: 2, repMin: 15, repMax: 20, type: "iso" },
+  rev_fly:      { name: "Обратная бабочка", sets: 2, repMin: 15, repMax: 20, type: "iso", rest: "60 сек" },
   neck_flex:    { name: "Сгибание шеи лёжа", sets: 2, repMin: 15, repMax: 20, type: "safe", note: "Каждый повтор начинай с кивка — подбородок к шее, и с прижатым подбородком поднимай голову. Опускай только до нейтрали. Запас 2–3 повтора" },
 
-  rdl:          { name: "Румынская тяга", sets: 2, repMin: 8, repMax: 12, type: "base" },
-  pulldown:     { name: "Верхний блок / подтягивания, нейтральный хват", sets: 2, repMin: 6, repMax: 10, type: "base" },
-  flat_db:      { name: "Жим гантелей лёжа", sets: 2, repMin: 8, repMax: 15, type: "base", note: "Гантели выводи в старт с колен, откидываясь назад. Набрал 15 в обоих подходах — следующие гантели и снова с 8" },
-  row_1arm:     { name: "Тяга нижнего блока одной рукой", sets: 2, repMin: 8, repMax: 12, type: "base", note: "Повторы на каждую руку. В начале дай тросу вытянуть плечо вперёд, локоть веди по дуге к тазу. Прогрессия: сначала повторы до 12, потом плитка" },
+  rdl:          { name: "Румынская тяга", sets: 2, repMin: 10, repMax: 12, type: "base", rule: "запас 2–3 повтора", rest: "2 мин" },
+  pulldown:     { name: "Верхний блок / подтягивания, нейтральный хват", sets: 2, repMin: 6, repMax: 10, type: "base", note: "Пауза 1 сек у груди, вверху руки полностью прямые. Пауза срывается — вес велик", rest: "1,5 мин" },
+  flat_db:      { name: "Жим гантелей лёжа", sets: 2, repMin: 8, repMax: 15, type: "base", note: "Гантели выводи в старт с колен, откидываясь назад. Набрал 15 в обоих подходах — следующие гантели и снова с 8", rest: "2 мин" },
+  row_1arm:     { name: "Тяга нижнего блока одной рукой", sets: 2, repMin: 8, repMax: 12, type: "base", note: "Повторы на каждую руку. В начале дай тросу вытянуть плечо вперёд, локоть веди по дуге к тазу. Прогрессия: сначала повторы до 12, потом плитка", rest: "левая → правая, потом 60 сек" },
   curl_incline: { name: "Сгибания гантелей на наклонной скамье", sets: 2, repMin: 10, repMax: 12, type: "iso", note: "Скамья 45–60°, руки свисают за корпусом. Локти не уводи вперёд, внизу полное разгибание" },
   lat_raise:    { name: "Махи гантелей в стороны", sets: 2, repMin: 15, repMax: 20, type: "iso" },
 
-  leg_press:    { name: "Жим ногами", sets: 2, repMin: 8, repMax: 12, type: "base" },
+  leg_press:    { name: "Жим ногами", sets: 2, repMin: 8, repMax: 12, type: "base", rest: "2 мин" },
   leg_curl:     { name: "Сгибания ног в тренажёре", sets: 3, repMin: 10, repMax: 15, type: "iso", note: "Сидя, если есть такой тренажёр" },
   leg_ext:      { name: "Разгибания ног в тренажёре", sets: 2, repMin: 10, repMax: 15, type: "iso", note: "Если спинка регулируется — откинь её назад, так сильнее растягивается прямая мышца бедра" },
-  incline_db_n: { name: "Жим гантелей на наклонной 30°, нейтральный хват", sets: 2, repMin: 8, repMax: 12, type: "base", note: "Ладони смотрят друг на друга. Внизу пауза в растяжении, без отбива" },
-  pec_deck:     { name: "Бабочка", sets: 2, repMin: 10, repMax: 15, type: "iso" },
-  pulldown_c:   { name: "Верхний блок узким обратным/нейтральным хватом, акцент на бицепс", sets: 2, repMin: 10, repMax: 12, type: "base" },
-  lat_cable:    { name: "Махи в сторону на кроссовере одной рукой", sets: 2, repMin: 12, repMax: 15, type: "iso", note: "Повторы на каждую руку. Блок внизу, стоишь боком, трос идёт перед корпусом. Внизу рука уходит перед собой к блоку — пауза в растяжении. Поднимай до уровня плеча, опускай за 2–3 сек" },
+  incline_db_n: { name: "Жим гантелей на наклонной 30°, нейтральный хват", sets: 2, repMin: 8, repMax: 12, type: "base", note: "Ладони смотрят друг на друга. Внизу пауза в растяжении, без отбива", rest: "2 мин" },
+  pec_deck:     { name: "Бабочка", sets: 2, repMin: 10, repMax: 15, type: "iso", rest: "75 сек" },
+  pulldown_c:   { name: "Верхний блок узким обратным/нейтральным хватом, акцент на бицепс", sets: 2, repMin: 10, repMax: 12, type: "base", rest: "1,5 мин" },
+  lat_cable:    { name: "Махи в сторону на кроссовере одной рукой", sets: 2, repMin: 12, repMax: 15, type: "iso", note: "Повторы на каждую руку. Блок внизу, стоишь боком, трос идёт перед корпусом. Внизу рука уходит перед собой к блоку — пауза в растяжении. Поднимай до уровня плеча, опускай за 2–3 сек", rest: "левая → правая, потом 45–60 сек" },
   face_pull_x:  { name: "Face pull на кроссовере", sets: 2, repMin: 15, repMax: 20, type: "iso", note: "Стоя, блок на уровне лба или чуть выше, канат. Тянешь к лбу, локти вверх и в стороны, кисти у ушей. Пауза 1 сек" },
   hammer_curl:  { name: "Сгибания «молот» с гантелями", sets: 2, repMin: 10, repMax: 12, type: "iso", note: "Ладони друг к другу, локти прижаты к корпусу, без раскачки. Можно суперсетом с французским жимом" },
   tri_cable_oh: { name: "Разгибания из-за головы на кроссовере", sets: 2, repMin: 10, repMax: 15, type: "iso", note: "Канат, спиной к блоку, шаг вперёд, корпус чуть наклонён. Локти смотрят вперёд и не двигаются, сзади пауза в растяжении. Можно суперсетом с face pull" },
-  calf:         { name: "Икры в жиме ногами (или в Смите стоя)", sets: 3, repMin: 8, repMax: 12, type: "base", note: "Колени почти прямые, пауза 2 сек внизу, без пружинения. В жиме ногами — запас 1 повтор и без частичных: стопа может сорваться. Частичные в растяжении — только в Смите с крюками" },
+  calf:         { name: "Икры в жиме ногами (или в Смите стоя)", sets: 3, repMin: 8, repMax: 12, type: "base", note: "Колени почти прямые, пауза 2 сек внизу, без пружинения. В жиме ногами — запас 1 повтор и без частичных: стопа может сорваться. Частичные в растяжении — только в Смите с крюками", rest: "60 сек" },
 
   // выведены из программы — нужны только для истории
   vsquat:       { name: "V-Squat (Super Squat)", retired: true },
@@ -194,19 +198,27 @@ const CATALOG = {
   y_raise:      { name: "Y-raise на наклонной", retired: true },
 };
 
+const SS_TEXT = "упражнения подряд без отдыха, после пары — 60–75 сек";
 const PROGRAM = {
-  A: { title: "Жимы + квадрицепс + верх спины", color: "#E5484D", short: 4, exercises: [
-    { id: "smith_squat" }, { id: "incline_db" }, { id: "row_wide" }, { id: "lat_raise" },
-    { id: "tri_french" }, { id: "hammer_curl" }, { id: "calf" }, { id: "neck_flex" },
+  A: { title: "Жимы + квадрицепс + верх спины", color: "#E5484D", short: 3, exercises: [
+    { id: "smith_squat" }, { id: "incline_db" }, { id: "row_wide" },
+    { id: "tri_french", ss: "a" }, { id: "hammer_curl", ss: "a" },
+    { id: "lat_raise", ss: "b" }, { id: "neck_flex", ss: "b" },
+    { id: "calf" },
   ]},
   B: { title: "Тяги + задняя цепь", color: "#3E7BFA", short: 4, exercises: [
     { id: "flat_db" }, { id: "rdl" }, { id: "pulldown" }, { id: "row_1arm" },
-    { id: "rev_fly" }, { id: "curl_incline" }, { id: "lat_raise" },
+    { id: "rev_fly" },
+    { id: "curl_incline", ss: "a" }, { id: "lat_raise", ss: "a", note: "Сидя на той же скамье, сразу после сгибаний" },
   ]},
-  C: { title: "Ноги + слабые места", color: "#F0B429", short: 5, exercises: [
-    { id: "leg_press" }, { id: "leg_curl" }, { id: "leg_ext" },
+  C: { title: "Ноги + слабые места", color: "#F0B429", short: 6, ssNote: { a: "затем ещё один подход сгибаний ног", b: "один канат на оба упражнения" }, exercises: [
+    { id: "leg_press" },
+    { id: "calf", note: "Сразу после жима ногами, не уходя с тренажёра. Колени почти прямые, пауза 2 сек внизу, запас 1 повтор, без частичных" },
+    { id: "leg_curl", ss: "a" }, { id: "leg_ext", ss: "a" },
     { options: ["incline_db_n", "pec_deck"], note: "Чередуй через тренировку — приложение само предложит нужное" },
-    { id: "pulldown_c" }, { id: "lat_cable" }, { id: "tri_cable_oh" }, { id: "face_pull_x" }, { id: "calf" },
+    { id: "pulldown_c" },
+    { id: "tri_cable_oh", ss: "b" }, { id: "face_pull_x", ss: "b" },
+    { id: "lat_cable" },
   ]},
 };
 
@@ -365,7 +377,7 @@ function render() {
   const savedInputs = {};
   document.querySelectorAll(".numInput").forEach(el => { if (el.value) savedInputs[el.id] = el.value; });
   let html = `<header><div><div class="brand">ЖУРНАЛ ЖЕЛЕЗА</div>
-    <div class="sub">Full Body 3×, два рабочих подхода</div></div>`;
+    <div class="sub">Full Body 3×, суперсеты и отдых по таймеру</div></div>`;
   if (state.view === "home" && sessions.length)
     html += `<button class="ghostBtn" onclick="go('history')">История</button>`;
   if (state.view === "history")
@@ -385,7 +397,8 @@ function render() {
           <span class="muted" style="font-size:20px">›</span>
         </div></button>`;
     }
-    html += `<div class="tipBox">Записывай только рабочие подходы. Разминку (50% × 8–10, затем 75% × 3–5) не вноси — иначе сломается подсказка прогрессии.<br><br>
+    html += `<div class="tipBox">Отдых держи по таймеру на часах — время в каждой карточке. Суперсеты идут только в изоляции.<br><br>
+      Записывай только рабочие подходы. Разминку не вноси: первое упражнение дня — 50% × 8 и 75% × 4, остальные базовые — один подход 60–70% × 5.<br><br>
       Базовые — запас 1 повтор до отказа. Изоляция — последний подход можно в отказ.
       Дошёл до верха диапазона во всех подходах — на следующей тренировке следующий вес.<br><br>
       Разгрузочную неделю (60% весов) не записывай — иначе собьются «прошлый раз» и подсказка.</div>`;
@@ -403,7 +416,12 @@ function render() {
       const lastS = lastWith(id);
       const last = lastS ? lastS.entries[id] : null;
       const note = slot.note || ex.note;
-      html += `<div class="exCard">`;
+      const prevSs = i > 0 ? p.exercises[i - 1].ss : null;
+      if (slot.ss && slot.ss !== prevSs) {
+        const extra = p.ssNote && p.ssNote[slot.ss];
+        html += `<div class="ssHead" style="color:${p.color}">Суперсет, 2 круга <span>${SS_TEXT}${extra ? "; " + extra : ""}</span></div>`;
+      }
+      html += `<div class="exCard${slot.ss ? " ssCard" : ""}"${slot.ss ? ` style="border-left-color:${p.color}"` : ""}>`;
       if (slot.options) {
         html += `<div class="optRow">` + slot.options.map(o =>
           `<button class="optBtn${o === id ? " on" : ""}" style="${o === id ? `background:${p.color};border-color:${p.color}` : ""}" onclick="choose(${i},'${o}')">${esc(CATALOG[o].name)}</button>`
@@ -414,7 +432,8 @@ function render() {
       if (slot.options) html += `<div>`;
       html += progressionHint(id) ? `<span class="upBadge" style="color:${p.color}">↑ добавь вес</span>` : "";
       html += `</div>`;
-      html += `<div class="exTarget">План: ${ex.top ? `1 × ${ex.top.min}–${ex.top.max} тяжёлый + ${ex.sets - 1} × ${ex.repMin}–${ex.repMax} легче` : `${ex.sets} × ${ex.repMin}–${ex.repMax}${ex.unit ? " " + ex.unit : ""}`}, ${ruleText(ex.type)}<button class="linkBtn" onclick="toggleExHist(${i})">${exOpen[i] ? "скрыть ▴" : "вся история ▾"}</button></div>`;
+      html += `<div class="exTarget">План: ${ex.top ? `1 × ${ex.top.min}–${ex.top.max} тяжёлый + ${ex.sets - 1} × ${ex.repMin}–${ex.repMax} легче` : `${ex.sets} × ${ex.repMin}–${ex.repMax}${ex.unit ? " " + ex.unit : ""}`}, ${ex.rule || ruleText(ex.type)}<button class="linkBtn" onclick="toggleExHist(${i})">${exOpen[i] ? "скрыть ▴" : "вся история ▾"}</button></div>`;
+      if (ex.rest && !slot.ss) html += `<div class="exRest">Отдых: ${esc(ex.rest)}</div>`;
       if (note) html += `<div class="exNote">${esc(note)}</div>`;
       if (exOpen[i]) {
         const hist = sessions.filter(s => s.entries[id] && s.entries[id].length);
