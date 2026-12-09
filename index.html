@@ -175,6 +175,8 @@ const CATALOG = {
   hammer_curl:  { name: "Сгибания «молот» с гантелями", sets: 2, repMin: 10, repMax: 15, type: "iso", note: "Ладони друг к другу, локти прижаты к корпусу, без раскачки. Можно суперсетом с французским жимом" },
   tri_cable_oh: { name: "Разгибания из-за головы на кроссовере", sets: 2, repMin: 10, repMax: 15, type: "iso", note: "Канат, спиной к блоку, шаг вперёд, корпус чуть наклонён. Локти смотрят вперёд и не двигаются, сзади пауза в растяжении. Можно суперсетом с face pull" },
   calf:         { name: "Икры в жиме ногами (или в Смите стоя)", sets: 3, repMin: 8, repMax: 12, type: "base", note: "Колени почти прямые, пауза 2 сек внизу, без пружинения. В жиме ногами — запас 1 повтор и без частичных: стопа может сорваться. Частичные в растяжении — только в Смите с крюками", rest: "60 сек" },
+  rev_crunch:   { name: "Обратные скручивания", sets: 3, repMin: 10, repMax: 15, type: "iso", note: "Лёжа на скамье или коврике, руками держись за скамью за головой. Подтягивай колени к груди и отрывай таз — подкручивай лобок к рёбрам. Опускай за 2–3 сек, поясница не прогибается. Стало легко на 15 — делай на наклонной скамье головой вверх" },
+  cable_crunch: { name: "Скручивания на блоке с канатом", sets: 3, repMin: 10, repMax: 15, type: "iso", note: "На коленях лицом к верхнему блоку кроссовера, канат у головы. Скручивайся, сводя рёбра к тазу, таз и бёдра неподвижны, руками не тянуть. Внизу пауза 1 сек, вверху дай животу растянуться" },
 
   // выведены из программы — нужны только для истории
   vsquat:       { name: "V-Squat (Super Squat)", retired: true },
@@ -200,24 +202,24 @@ const CATALOG = {
 
 const SS_TEXT = "упражнения подряд без отдыха, после пары — 60–75 сек";
 const PROGRAM = {
-  A: { title: "Жимы + квадрицепс + верх спины", color: "#E5484D", short: 3, exercises: [
+  A: { title: "Жимы + квадрицепс + верх спины", color: "#E5484D", short: 3, ssRounds: { c: 3 }, ssNote: { c: "икры — запас 1 повтор, пауза 2 сек внизу" }, exercises: [
     { id: "smith_squat" }, { id: "incline_db" }, { id: "row_wide" },
     { id: "tri_french", ss: "a" }, { id: "hammer_curl", ss: "a" },
     { id: "lat_raise", ss: "b" }, { id: "neck_flex", ss: "b" },
-    { id: "calf" },
+    { id: "calf", ss: "c" }, { id: "rev_crunch", ss: "c" },
   ]},
   B: { title: "Тяги + задняя цепь", color: "#3E7BFA", short: 4, exercises: [
     { id: "flat_db" }, { id: "rdl" }, { id: "pulldown" }, { id: "row_1arm" },
     { id: "rev_fly" },
     { id: "curl_incline", ss: "a" }, { id: "lat_raise", ss: "a", note: "Сидя на той же скамье, сразу после сгибаний" },
   ]},
-  C: { title: "Ноги + слабые места", color: "#F0B429", short: 5, ssNote: { a: "затем ещё один подход сгибаний ног", b: "один канат на оба упражнения" }, exercises: [
+  C: { title: "Ноги + слабые места", color: "#F0B429", short: 5, ssNote: { a: "затем ещё один подход сгибаний ног", b: "один канат на оба упражнения", c: "махи левой → правой → скручивания, затем ещё один подход скручиваний" }, exercises: [
     { id: "leg_press" },
     { id: "leg_curl", ss: "a" }, { id: "leg_ext", ss: "a" },
     { options: ["incline_db_n", "pec_deck"], note: "Чередуй через тренировку — приложение само предложит нужное" },
     { id: "pulldown_c" },
     { id: "tri_cable_oh", ss: "b" }, { id: "face_pull_x", ss: "b" },
-    { id: "lat_cable" },
+    { id: "lat_cable", ss: "c" }, { id: "cable_crunch", ss: "c" },
     { id: "calf", note: "В конце дня, чтобы уставшая икра не мешала сгибаниям ног. Колени почти прямые, пауза 2 сек внизу, запас 1 повтор, без частичных" },
   ]},
 };
@@ -420,7 +422,7 @@ function render() {
       const prevSs = i > 0 ? p.exercises[i - 1].ss : null;
       if (slot.ss && slot.ss !== prevSs) {
         const extra = p.ssNote && p.ssNote[slot.ss];
-        html += `<div class="ssHead" style="color:${p.color}">Суперсет, 2 круга <span>${SS_TEXT}${extra ? "; " + extra : ""}</span></div>`;
+        html += `<div class="ssHead" style="color:${p.color}">Суперсет, ${(p.ssRounds && p.ssRounds[slot.ss]) || 2} круга <span>${SS_TEXT}${extra ? "; " + extra : ""}</span></div>`;
       }
       html += `<div class="exCard${slot.ss ? " ssCard" : ""}"${slot.ss ? ` style="border-left-color:${p.color}"` : ""}>`;
       if (slot.options) {
