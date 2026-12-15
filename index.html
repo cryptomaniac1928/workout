@@ -28,6 +28,9 @@
     cursor: pointer; display: block; margin-bottom: 14px; text-align: left;
   }
   .dayCard:active { transform: scale(.985); }
+  .dayCard.next { background: #22252C; border-color: var(--c); box-shadow: 0 0 0 1px var(--c); }
+  .nextTag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase; padding: 2px 7px; border-radius: 6px; margin-bottom: 4px; color: #111316; }
   .dayRow { display: flex; align-items: center; gap: 14px; }
   .dayTitle { font-weight: 600; font-size: 16px; }
 
@@ -280,6 +283,13 @@ function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 const fmtDate = (iso) => new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 const fmtSet = (s, unit) => s.w ? `${s.w}×${s.r}` : `${s.r}${unit ? " " + unit : ""}`;
+function nextDayKey() {
+  const keys = Object.keys(PROGRAM);
+  let latest = null;
+  for (const s of sessions) if (PROGRAM[s.day] && (!latest || new Date(s.date) > new Date(latest.date))) latest = s;
+  if (!latest) return keys[0];
+  return keys[(keys.indexOf(latest.day) + 1) % keys.length];
+}
 const lastSession = (d) => sessions.find(s => s.day === d) || null;
 const lastWith = (id) => sessions.find(s => s.entries[id] && s.entries[id].length) || null;
 const ruleText = (t) => t === "base" ? "запас 1 повтор" : t === "iso" ? "последний можно в отказ" : "без отказа";
@@ -426,12 +436,15 @@ function render() {
   }
 
   if (state.view === "home") {
+    const nextKey = nextDayKey();
     for (const [key, p] of Object.entries(PROGRAM)) {
       const last = lastSession(key);
-      html += `<button class="dayCard" style="border-left:6px solid ${p.color}" onclick="startWorkout('${key}')">
+      const isNext = key === nextKey;
+      html += `<button class="dayCard${isNext ? " next" : ""}" style="border-left:6px solid ${p.color};--c:${p.color}" onclick="startWorkout('${key}')">
         <div class="dayRow">
           <span class="plate" style="background:${p.color}">${key}</span>
           <div style="flex:1">
+            ${isNext ? `<span class="nextTag" style="background:${p.color}">Следующая по кругу</span>` : ""}
             <div class="dayTitle">${esc(p.title)}</div>
             <div class="muted">${last ? "Последняя: " + fmtDate(last.date) : "Ещё не выполнялась"}</div>
           </div>
@@ -439,7 +452,8 @@ function render() {
         </div></button>`;
     }
     if (sessions.length) html += `<button class="ghostBtn wide" style="margin:0 0 14px" onclick="exportHistory()">Экспорт истории текстом</button>`;
-    html += `<div class="tipBox">Отдых держи по таймеру на часах — время в каждой карточке. Суперсеты идут только в изоляции.<br><br>
+    html += `<div class="tipBox">Ходи строго по кругу A → B → C. Пропустил тренировку — бери подсвеченную, а не A.<br><br>
+      Отдых держи по таймеру на часах — время в каждой карточке. Суперсеты идут только в изоляции.<br><br>
       Записывай только рабочие подходы. Разминку не вноси: первое упражнение дня — 50% × 8 и 75% × 4, остальные базовые — один подход 60–70% × 5.<br><br>
       Базовые — запас 1 повтор до отказа. Изоляция — последний подход можно в отказ.
       Дошёл до верха диапазона во всех подходах — на следующей тренировке следующий вес.<br><br>
