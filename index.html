@@ -128,6 +128,7 @@
   }
   .exHist { margin-top: 8px; border-top: 1px solid #22252B; }
   .exNote { color: #6B7280; font-size: 12px; margin-top: 6px; line-height: 1.4; }
+  .exportBox { width: 100%; height: 70vh; background: #111316; color: #EDEEF0; border: 1px solid #2E323B; border-radius: 10px; padding: 12px; font: 13px/1.45 ui-monospace, Menlo, monospace; }
   .exRest { color: #B7BBC2; font-size: 12px; margin-top: 4px; }
   .ssHead { font-size: 13px; font-weight: 700; margin: 14px 0 6px; line-height: 1.4; }
   .ssHead span { display: block; color: #8A8F99; font-weight: 400; font-size: 12px; }
@@ -326,6 +327,39 @@ function toast(msg) {
 
 // ─── Действия ─────────────────────────────────────────────────────────────
 function go(view) { state.view = view; state.expanded = null; render(); }
+
+// ─── Экспорт истории текстом ──────────────────────────────────────────────
+function buildExport() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const dt = (iso) => { const x = new Date(iso); return `${pad(x.getDate())}.${pad(x.getMonth() + 1)}`; };
+  const seq = [];
+  for (const p of Object.values(PROGRAM)) p.exercises.forEach(sl => (sl.options || [sl.id]).forEach(id => { if (!seq.includes(id)) seq.push(id); }));
+  const used = new Set(); sessions.forEach(s => Object.keys(s.entries).forEach(k => used.add(k)));
+  const current = seq.filter(id => used.has(id));
+  const old = [...used].filter(id => !seq.includes(id));
+  let out = `Журнал железа — экспорт ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}\n`;
+  out += `Тренировок: ${sessions.length}. Формат: вес×повторы, по каждому упражнению последние 8 тренировок, сначала старые.\n`;
+  const block = (id) => {
+    const ex = CATALOG[id] || { name: id };
+    const hist = sessions.filter(s => s.entries[id] && s.entries[id].length).slice(0, 8).reverse();
+    let t = `\n${ex.name}${ex.sets ? ` (план ${ex.sets} × ${ex.repMin}–${ex.repMax}${ex.unit ? " " + ex.unit : ""})` : ""}\n`;
+    hist.forEach(s => { t += `  ${dt(s.date)} [${s.day}]: ${s.entries[id].map(x => fmtSet(x, ex.unit)).join(", ")}\n`; });
+    return t;
+  };
+  current.forEach(id => { out += block(id); });
+  if (old.length) { out += `\n— Выведенные из программы —\n`; old.forEach(id => { out += block(id); }); }
+  return out;
+}
+async function exportHistory() {
+  if (!sessions.length) { toast("История пока пустая"); return; }
+  const text = buildExport();
+  try {
+    if (navigator.share) { await navigator.share({ title: "Журнал железа", text }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("История скопирована — вставь в чат"); return; } catch (e) {}
+  state.view = "export"; state.exportText = text; render();
+}
 function startWorkout(d) { exOpen = {}; state = { view: "workout", day: d, entries: {}, choice: defaultChoice(d), expanded: null }; render(); }
 function toggleExHist(i) { exOpen[i] = !exOpen[i]; render(); }
 function choose(i, id) { state.choice[i] = id; exOpen[i] = false; saveDraft(); render(); }
@@ -383,9 +417,13 @@ function render() {
     <div class="sub">Full Body 3×, суперсеты и отдых по таймеру</div></div>`;
   if (state.view === "home" && sessions.length)
     html += `<button class="ghostBtn" onclick="go('history')">История</button>`;
-  if (state.view === "history")
+  if (state.view === "history" || state.view === "export")
     html += `<button class="ghostBtn" onclick="go('home')">Назад</button>`;
   html += `</header>`;
+
+  if (state.view === "export") {
+    html += `<div class="muted" style="margin-bottom:8px">Выдели весь текст и скопируй</div><textarea class="exportBox" readonly>${esc(state.exportText || "")}</textarea>`;
+  }
 
   if (state.view === "home") {
     for (const [key, p] of Object.entries(PROGRAM)) {
@@ -400,6 +438,7 @@ function render() {
           <span class="muted" style="font-size:20px">›</span>
         </div></button>`;
     }
+    if (sessions.length) html += `<button class="ghostBtn wide" style="margin:0 0 14px" onclick="exportHistory()">Экспорт истории текстом</button>`;
     html += `<div class="tipBox">Отдых держи по таймеру на часах — время в каждой карточке. Суперсеты идут только в изоляции.<br><br>
       Записывай только рабочие подходы. Разминку не вноси: первое упражнение дня — 50% × 8 и 75% × 4, остальные базовые — один подход 60–70% × 5.<br><br>
       Базовые — запас 1 повтор до отказа. Изоляция — последний подход можно в отказ.
